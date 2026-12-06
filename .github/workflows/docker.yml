@@ -103,8 +103,13 @@ jobs:
             ENV_ARGS="--env-file $ENV_FILE"
             echo "检测到 .env，启用数据库配置模式"
 
-            echo "${{ secrets.GITHUB_TOKEN }}" | sudo docker login ghcr.io -u ${{ github.actor }} --password-stdin
-            sudo docker pull "$IMAGE"
+            # 凭据只给本次拉取用：写进临时 config 目录，不碰 /root/.docker/config.json。
+            # 全局配置里一旦留了 token，拉第三方公开镜像（如 umami-software/umami）会被 GHCR
+            # 当成「已认证但无权访问」直接 denied，而不是回退匿名（2026-12-06 实证）。
+            GHCR_CFG="$(mktemp -d)"
+            echo "${{ secrets.GITHUB_TOKEN }}" | sudo docker --config "$GHCR_CFG" login ghcr.io -u ${{ github.actor }} --password-stdin
+            sudo docker --config "$GHCR_CFG" pull "$IMAGE"
+            sudo rm -rf "$GHCR_CFG"
             sudo docker rm -f "$CONTAINER" || true
 
             RUN_ARGS="--name $CONTAINER --network host $ENV_ARGS --restart unless-stopped --memory=256m --memory-swap=384m --cpus=0.5 --log-opt max-size=10m --log-opt max-file=3"
