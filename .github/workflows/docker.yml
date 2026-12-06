@@ -2,9 +2,10 @@
 name: Build, publish and deploy
 
 on:
-  push:
-    branches:
-      - main
+  # 部署目标 edge-balancer.shenzjd.com 在本机（43.128.70.75）没有站点目录，
+  # 部署阶段必然失败（镜像构建本身是成功的）。2026-12-06 起停止 push 自动部署，
+  # 避免每次推代码都红；需要时手动 workflow_dispatch。
+  # 若该站确实要落回这台机器，先在 1Panel 建站再把 push 触发加回来。
   workflow_dispatch:
 
 env:
