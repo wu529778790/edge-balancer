@@ -102,6 +102,7 @@ jobs:
             ENV_ARGS="--env-file $ENV_FILE"
             echo "检测到 .env，启用数据库配置模式"
 
+            echo "${{ secrets.GITHUB_TOKEN }}" | sudo docker login ghcr.io -u ${{ github.actor }} --password-stdin
             sudo docker pull "$IMAGE"
             sudo docker rm -f "$CONTAINER" || true
 
